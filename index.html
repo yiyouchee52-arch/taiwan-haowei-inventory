@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="zh-Hans">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>台湾好味 · 库存点货</title>
+  <style>
+    :root {
+      --bg: #FAF8F5;
+      --card: #FFFFFF;
+      --text: #1F2937;
+      --muted: #6B7280;
+      --border: #E5E7EB;
+      --primary: #D9531E;
+      --primary-dark: #B84214;
+      --primary-light: #FFF3ED;
+      --green: #059669;
+      --green-light: #ECFDF5;
+      --red: #DC2626;
+      --red-bg: #FEF2F2;
+      --red-border: #FECACA;
+      --shadow: 0 1px 3px rgba(0,0,0,0.06);
+      --radius: 14px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 96px;
+    }
+
+    /* Sticky Header */
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: #FFFFFF;
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px 10px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.3px;
+    }
+
+    .brand-sub {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .refresh-btn {
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .refresh-btn:active {
+      transform: scale(0.96);
+    }
+
+    /* 3 Tabs */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--bg);
+      padding: 4px;
+      border-radius: 12px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px 4px;
+      border-radius: 9px;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #FFFFFF;
+      box-shadow: 0 2px 6px rgba(217, 83, 30, 0.28);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 600px;
+      margin: 0 auto;
+      padding: 12px;
+    }
+
+    .search-box {
+      width: 100%;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      font-size: 15px;
+      background: #FFFFFF;
+      margin-bottom: 12px;
+      outline: none;
+    }
+
+    .search-box:focus {
+      border-color: var(--primary);
+    }
+
+    /* Item Cards */
+    .item-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .item-card.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .item-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .item-name {
+      font-size: 16px;
+      font-weight: 700;
+      margin-bottom: 4px;
+      word-break: break-word;
+    }
+
+    .item-meta {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Stepper */
+    .stepper {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .step-btn {
+      width: 46px;
+      height: 46px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .step-btn:active {
+      background: #F3F4F6;
+      transform: scale(0.94);
+    }
+
+    .step-btn.plus {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #FFFFFF;
+    }
+
+    .step-btn.plus:active {
+      background: var(--primary-dark);
+    }
+
+    .step-val {
+      min-width: 34px;
+      text-align: center;
+      font-size: 18px;
+      font-weight: 800;
+    }
+
+    /* Inventory Tab */
+    .inv-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .inv-stats {
+      font-size: 13px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .inv-stats .danger-count {
+      color: var(--red);
+      font-weight: 800;
+    }
+
+    .add-item-btn {
+      background: var(--text);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .inv-row {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow);
+    }
+
+    .inv-row.low-stock {
+      background: var(--red-bg);
+      border-color: var(--red-border);
+    }
+
+    .inv-row.low-stock .item-name {
+      color: var(--red);
+    }
+
+    .badge-low {
+      display: inline-block;
+      background: var(--red);
+      color: #FFFFFF;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 6px;
+      margin-left: 6px;
+      vertical-align: middle;
+    }
+
+    .inv-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .inv-stock-num {
+      font-size: 18px;
+      font-weight: 800;
+      text-align: right;
+    }
+
+    .inv-row.low-stock .inv-stock-num {
+      color: var(--red);
+    }
+
+    .edit-btn {
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      color: var(--text);
+      border-radius: 10px;
+      padding: 9px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Sticky Bottom Action Bar */
+    .bottom-bar {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      z-index: 40;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(8px);
+      border-top: 1px solid var(--border);
+      padding: 12px 14px calc(12px + env(safe-area-inset-bottom));
+      display: flex;
+      justify-content: center;
+    }
+
+    .bottom-inner {
+      width: 100%;
+      max-width: 600px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .primary-action-btn {
+      flex: 1;
+      height: 50px;
+      border: none;
+      border-radius: 14px;
+      background: var(--primary);
+      color: #FFFFFF;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(217, 83, 30, 0.25);
+    }
+
+    .primary-action-btn:disabled {
+      background: #D1D5DB;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    .primary-action-btn.green {
+      background: var(--green);
+      box-shadow: 0 4px 12px rgba(5, 150, 105, 0.25);
+    }
+
+    .primary-action-btn.dark {
+      background: #111827;
+      box-shadow: 0 4px 12px rgba(17, 24, 39, 0.2);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0,0,0,0.45);
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 600px;
+      background: #FFFFFF;
+      border-radius: 20px 20px 0 0;
+      padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+      box-shadow: 0 -4px 24px rgba(0,0,0,0.15);
+    }
+
+    .modal-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0 0 14px;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .form-input {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      font-size: 16px;
+      outline: none;
+    }
+
+    .form-input:focus {
+      border-color: var(--primary);
+    }
+
+    .modal-actions {
+      display: grid;
+      grid-template-columns: 1fr 2fr;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-cancel {
+      height: 48px;
+      border: 1px solid var(--border);
+      background: #FFFFFF;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-save {
+      height: 48px;
+      border: none;
+      background: var(--primary);
+      color: #FFFFFF;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: 76px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #111827;
+      color: #FFFFFF;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 14px;
+      font-weight: 600;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.2);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 16px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="header">
+    <div class="header-top">
+      <div class="brand">
+        <span style="font-size: 22px;">🥢</span>
+        <div>
+          <div class="brand-title">台湾好味 · 库存点货</div>
+          <div class="brand-sub" id="syncStatus">正在同步数据...</div>
+        </div>
+      </div>
+      <button class="refresh-btn" id="refreshBtn" onclick="loadData()">↻ 刷新</button>
+    </div>
+
+    <div class="tabs">
+      <button class="tab-btn active" data-tab="outbound" onclick="switchTab('outbound')">今日领用</button>
+      <button class="tab-btn" data-tab="inbound" onclick="switchTab('inbound')">新进货</button>
+      <button class="tab-btn" data-tab="inventory" onclick="switchTab('inventory')">当前总库存</button>
+    </div>
+  </header>
+
+  <main class="container">
+    <input type="search" class="search-box" id="searchInput" placeholder="🔍 搜索品项名称..." oninput="render()" />
+    <div id="appContent"></div>
+  </main>
+
+  <div class="bottom-bar" id="bottomBar"></div>
+
+  <!-- Add/Edit Modal -->
+  <div class="modal-backdrop" id="itemModal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-sheet">
+      <h3 class="modal-title" id="modalTitle">新增品项</h3>
+      <input type="hidden" id="editItemId" />
+      <div class="form-group">
+        <label class="form-label">品项名称</label>
+        <input type="text" class="form-input" id="editName" placeholder="例如：卤肉" />
+      </div>
+      <div class="form-group">
+        <label class="form-label">单位</label>
+        <input type="text" class="form-input" id="editUnit" placeholder="例如：包 / 托 / 箱" />
+      </div>
+      <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+        <div class="form-group">
+          <label class="form-label">当前库存（实盘）</label>
+          <input type="number" inputmode="decimal" class="form-input" id="editStock" placeholder="0" />
+        </div>
+        <div class="form-group">
+          <label class="form-label">安全线（≤标红）</label>
+          <input type="number" inputmode="decimal" class="form-input" id="editMinStock" placeholder="2" />
+        </div>
+      </div>
+      <div class="modal-actions">
+        <button class="btn-cancel" onclick="closeModal()">取消</button>
+        <button class="btn-save" id="modalSaveBtn" onclick="saveItemModal()">保存</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const API_URL = 'https://script.google.com/macros/s/AKfycbw1URSelNsJpVCKeujIyK9B4gbO4iEkv9ZZ-nPTJgdXxY2a2amhGKT6TW-hUIxCpjCmjw/exec';
+
+    let state = {
+      tab: 'outbound', // 'outbound' | 'inbound' | 'inventory'
+      items: [],
+      serverDate: '',
+      serverTime: '',
+      outboundQty: {}, // { [id]: number }
+      inboundQty: {},  // { [id]: number }
+      loading: false,
+      submitting: false
+    };
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    async function loadData() {
+      state.loading = true;
+      document.getElementById('syncStatus').textContent = '同步中...';
+      try {
+        const res = await fetch(API_URL + '?api=1&_=' + Date.now(), {
+          method: 'GET',
+          credentials: 'omit'
+        });
+        const json = await res.json();
+        if (json && json.ok && json.data) {
+          state.items = json.data.items || [];
+          state.serverDate = json.data.serverDate || '';
+          state.serverTime = json.data.serverTime || '';
+          document.getElementById('syncStatus').textContent = `已同步 ${state.serverDate} ${state.serverTime}`;
+        } else {
+          throw new Error((json && json.error) || '读取失败');
+        }
+      } catch (err) {
+        document.getElementById('syncStatus').textContent = '同步失败，请点击刷新';
+        showToast('读取失败: ' + err.message);
+      } finally {
+        state.loading = false;
+        render();
+      }
+    }
+
+    async function postApi(payload) {
+      const res = await fetch(API_URL, {
+        method: 'POST',
+        credentials: 'omit',
+        headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify(payload)
+      });
+      const text = await res.text();
+      try {
+        return JSON.parse(text);
+      } catch {
+        return { ok: res.ok, raw: text };
+      }
+    }
+
+    function switchTab(tab) {
+      state.tab = tab;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.tab === tab);
+      });
+      render();
+    }
+
+    function adjustQty(mode, id, delta) {
+      const map = mode === 'outbound' ? state.outboundQty : state.inboundQty;
+      const cur = map[id] || 0;
+      const next = Math.max(0, cur + delta);
+      if (next === 0) delete map[id];
+      else map[id] = next;
+      render();
+    }
+
+    async function submitBatch(mode) {
+      const map = mode === 'outbound' ? state.outboundQty : state.inboundQty;
+      const entries = Object.entries(map).filter(([, q]) => q > 0);
+      if (!entries.length || state.submitting) return;
+
+      state.submitting = true;
+      renderBottomBar();
+
+      const changes = entries.map(([id, qty]) => {
+        const item = state.items.find(i => i.id === id);
+        return {
+          id,
+          name: item ? item.name : id,
+          qty,
+          delta: mode === 'outbound' ? -qty : qty
+        };
+      });
+
+      try {
+        const res = await postApi({
+          action: mode === 'outbound' ? 'outbound' : 'inbound',
+          type: mode === 'outbound' ? '领用' : '进货',
+          items: changes
+        });
+        if (res && res.ok === false) {
+          throw new Error(res.error || '提交失败');
+        }
+        if (mode === 'outbound') state.outboundQty = {};
+        else state.inboundQty = {};
+        showToast(mode === 'outbound' ? '✅ 已扣减库存' : '✅ 已登记新进货');
+        await loadData();
+      } catch (err) {
+        showToast('提交失败: ' + err.message);
+      } finally {
+        state.submitting = false;
+        render();
+      }
+    }
+
+    function openAddModal() {
+      document.getElementById('modalTitle').textContent = '新增品项';
+      document.getElementById('editItemId').value = '';
+      document.getElementById('editName').value = '';
+      document.getElementById('editUnit').value = '包';
+      document.getElementById('editStock').value = '0';
+      document.getElementById('editMinStock').value = '2';
+      document.getElementById('itemModal').classList.add('open');
+    }
+
+    function openEditModal(id) {
+      const item = state.items.find(i => i.id === id);
+      if (!item) return;
+      document.getElementById('modalTitle').textContent = '修改品项 / 实盘改库存';
+      document.getElementById('editItemId').value = item.id;
+      document.getElementById('editName').value = item.name;
+      document.getElementById('editUnit').value = item.unit;
+      document.getElementById('editStock').value = item.stock;
+      document.getElementById('editMinStock').value = item.minStock;
+      document.getElementById('itemModal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('itemModal').classList.remove('open');
+    }
+
+    async function saveItemModal() {
+      const id = document.getElementById('editItemId').value.trim();
+      const name = document.getElementById('editName').value.trim();
+      const unit = document.getElementById('editUnit').value.trim() || '包';
+      const stock = Number(document.getElementById('editStock').value);
+      const minStock = Number(document.getElementById('editMinStock').value);
+
+      if (!name) {
+        showToast('请输入品项名称');
+        return;
+      }
+
+      const btn = document.getElementById('modalSaveBtn');
+      btn.disabled = true;
+      btn.textContent = '保存中...';
+
+      try {
+        const res = await postApi({
+          action: id ? 'updateItem' : 'addItem',
+          item: { id: id || undefined, name, unit, stock, minStock }
+        });
+        if (res && res.ok === false) {
+          throw new Error(res.error || '保存失败');
+        }
+        closeModal();
+        showToast(id ? '✅ 已更新品项' : '✅ 已新增品项');
+        await loadData();
+      } catch (err) {
+        showToast('保存失败: ' + err.message);
+      } finally {
+        btn.disabled = false;
+        btn.textContent = '保存';
+      }
+    }
+
+    async function copyWhatsAppList() {
+      const dateStr = state.serverDate || new Date().toISOString().slice(0, 10);
+      const lowItems = state.items.filter(i => Number(i.stock) <= Number(i.minStock));
+      const normalItems = state.items.filter(i => Number(i.stock) > Number(i.minStock));
+
+      let lines = [`【台湾好味】库存盘点 (${dateStr})`];
+      if (lowItems.length) {
+        lines.push('', '⚠️ 需补货 (≤安全线):');
+        lowItems.forEach(i => {
+          lines.push(`- ${i.name}: ${i.stock} ${i.unit} (安全线 ${i.minStock})`);
+        });
+      }
+      if (normalItems.length) {
+        lines.push('', '📦 正常库存:');
+        normalItems.forEach(i => {
+          lines.push(`- ${i.name}: ${i.stock} ${i.unit}`);
+        });
+      }
+
+      const text = lines.join('\n');
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast('📋 已复制 WhatsApp 库存清单');
+      } catch {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('📋 已复制 WhatsApp 库存清单');
+      }
+    }
+
+    function render() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = state.items.filter(i => !q || i.name.toLowerCase().includes(q));
+      const container = document.getElementById('appContent');
+
+      if (state.loading && !state.items.length) {
+        container.innerHTML = '<div class="empty-state">正在加载库存数据...</div>';
+        renderBottomBar();
+        return;
+      }
+
+      if (!filtered.length) {
+        container.innerHTML = '<div class="empty-state">没有找到匹配的品项</div>';
+        renderBottomBar();
+        return;
+      }
+
+      if (state.tab === 'outbound' || state.tab === 'inbound') {
+        const map = state.tab === 'outbound' ? state.outboundQty : state.inboundQty;
+        container.innerHTML = `<div class="item-list">${filtered.map(item => {
+          const qty = map[item.id] || 0;
+          return `
+            <div class="item-card ${qty > 0 ? 'selected' : ''}">
+              <div class="item-info">
+                <div class="item-name">${escapeHtml(item.name)}</div>
+                <div class="item-meta">现有: <b>${item.stock}</b> ${escapeHtml(item.unit)}</div>
+              </div>
+              <div class="stepper">
+                <button class="step-btn" onclick="adjustQty('${state.tab}', '${item.id}', -1)">−</button>
+                <div class="step-val">${qty}</div>
+                <button class="step-btn plus" onclick="adjustQty('${state.tab}', '${item.id}', 1)">+</button>
+              </div>
+            </div>
+          `;
+        }).join('')}</div>`;
+      } else {
+        const lowCount = state.items.filter(i => Number(i.stock) <= Number(i.minStock)).length;
+        container.innerHTML = `
+          <div class="inv-toolbar">
+            <div class="inv-stats">共 ${state.items.length} 项 · <span class="danger-count">${lowCount} 项需补货</span></div>
+            <button class="add-item-btn" onclick="openAddModal()">+ 新增品项</button>
+          </div>
+          <div class="item-list">
+            ${filtered.map(item => {
+              const isLow = Number(item.stock) <= Number(item.minStock);
+              return `
+                <div class="inv-row ${isLow ? 'low-stock' : ''}">
+                  <div class="item-info">
+                    <div class="item-name">
+                      ${escapeHtml(item.name)}
+                      ${isLow ? '<span class="badge-low">≤安全线</span>' : ''}
+                    </div>
+                    <div class="item-meta">安全线: ${item.minStock} ${escapeHtml(item.unit)} · 更新: ${escapeHtml(item.updatedAt || '-')}</div>
+                  </div>
+                  <div class="inv-right">
+                    <div class="inv-stock-num">${item.stock} <span style="font-size:12px;font-weight:600;">${escapeHtml(item.unit)}</span></div>
+                    <button class="edit-btn" onclick="openEditModal('${item.id}')">修改</button>
+                  </div>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      renderBottomBar();
+    }
+
+    function renderBottomBar() {
+      const bar = document.getElementById('bottomBar');
+      if (state.tab === 'outbound') {
+        const total = Object.values(state.outboundQty).reduce((a, b) => a + b, 0);
+        bar.innerHTML = `
+          <div class="bottom-inner">
+            <button class="primary-action-btn" ${total === 0 || state.submitting ? 'disabled' : ''} onclick="submitBatch('outbound')">
+              ${state.submitting ? '提交中...' : total > 0 ? `确认领用扣库存 (共 ${total})` : '请点选今日领用数量'}
+            </button>
+          </div>
+        `;
+      } else if (state.tab === 'inbound') {
+        const total = Object.values(state.inboundQty).reduce((a, b) => a + b, 0);
+        bar.innerHTML = `
+          <div class="bottom-inner">
+            <button class="primary-action-btn green" ${total === 0 || state.submitting ? 'disabled' : ''} onclick="submitBatch('inbound')">
+              ${state.submitting ? '提交中...' : total > 0 ? `确认新进货入库 (共 ${total})` : '请点选新进货数量'}
+            </button>
+          </div>
+        `;
+      } else {
+        bar.innerHTML = `
+          <div class="bottom-inner">
+            <button class="primary-action-btn dark" onclick="copyWhatsAppList()">
+              📋 一键复制 WhatsApp 库存清单
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '').replace(/[&<>"']/g, s => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[s]));
+    }
+
+    loadData();
+  </script>
+</body>
+</html>
