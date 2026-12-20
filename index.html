@@ -453,6 +453,28 @@
       cursor: pointer;
     }
 
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-header .modal-title {
+      margin: 0;
+    }
+
+    .btn-delete {
+      border: 1px solid var(--red-border);
+      background: var(--red-bg);
+      color: var(--red);
+      border-radius: 10px;
+      padding: 7px 12px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
     /* Toast */
     .toast {
       position: fixed;
@@ -516,7 +538,10 @@
   <!-- Add/Edit Modal -->
   <div class="modal-backdrop" id="itemModal" onclick="if(event.target===this) closeModal()">
     <div class="modal-sheet">
-      <h3 class="modal-title" id="modalTitle">新增品项</h3>
+      <div class="modal-header">
+        <h3 class="modal-title" id="modalTitle">新增品项</h3>
+        <button class="btn-delete" id="modalDeleteBtn" style="display:none;" onclick="deleteItemModal()">删除品项</button>
+      </div>
       <input type="hidden" id="editItemId" />
       <div class="form-group">
         <label class="form-label">品项名称</label>
@@ -633,21 +658,13 @@
       state.submitting = true;
       renderBottomBar();
 
-      const changes = entries.map(([id, qty]) => {
-        const item = state.items.find(i => i.id === id);
-        return {
-          id,
-          name: item ? item.name : id,
-          qty,
-          delta: mode === 'outbound' ? -qty : qty
-        };
-      });
-
       try {
         const res = await postApi({
-          action: mode === 'outbound' ? 'outbound' : 'inbound',
-          type: mode === 'outbound' ? '领用' : '进货',
-          items: changes
+          action: 'batch',
+          payload: {
+            mode: mode === 'outbound' ? 'deduct' : 'restock',
+            changes: entries.map(([id, qty]) => ({ id, qty }))
+          }
         });
         if (res && res.ok === false) {
           throw new Error(res.error || '提交失败');
@@ -666,6 +683,7 @@
 
     function openAddModal() {
       document.getElementById('modalTitle').textContent = '新增品项';
+      document.getElementById('modalDeleteBtn').style.display = 'none';
       document.getElementById('editItemId').value = '';
       document.getElementById('editName').value = '';
       document.getElementById('editUnit').value = '包';
@@ -678,6 +696,7 @@
       const item = state.items.find(i => i.id === id);
       if (!item) return;
       document.getElementById('modalTitle').textContent = '修改品项 / 实盘改库存';
+      document.getElementById('modalDeleteBtn').style.display = 'inline-block';
       document.getElementById('editItemId').value = item.id;
       document.getElementById('editName').value = item.name;
       document.getElementById('editUnit').value = item.unit;
@@ -708,8 +727,8 @@
 
       try {
         const res = await postApi({
-          action: id ? 'updateItem' : 'addItem',
-          item: { id: id || undefined, name, unit, stock, minStock }
+          action: 'saveItem',
+          item: { id: id || '', name, unit, stock, minStock }
         });
         if (res && res.ok === false) {
           throw new Error(res.error || '保存失败');
@@ -722,6 +741,35 @@
       } finally {
         btn.disabled = false;
         btn.textContent = '保存';
+      }
+    }
+
+    async function deleteItemModal() {
+      const id = document.getElementById('editItemId').value.trim();
+      const name = document.getElementById('editName').value.trim();
+      if (!id) return;
+      if (!confirm(`确定要删除品项「${name || id}」吗？`)) return;
+
+      const delBtn = document.getElementById('modalDeleteBtn');
+      delBtn.disabled = true;
+      delBtn.textContent = '删除中...';
+
+      try {
+        const res = await postApi({
+          action: 'deleteItem',
+          itemId: id
+        });
+        if (res && res.ok === false) {
+          throw new Error(res.error || '删除失败');
+        }
+        closeModal();
+        showToast('🗑️ 已删除品项');
+        await loadData();
+      } catch (err) {
+        showToast('删除失败: ' + err.message);
+      } finally {
+        delBtn.disabled = false;
+        delBtn.textContent = '删除品项';
       }
     }
 
